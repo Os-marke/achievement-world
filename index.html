@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Achievement World – عالم الإنجاز: منصة احترافية لتتبع الإنجازات والتحديات اليومية ونظام المستويات ونقاط XP ومعرض الأوسمة."
+  />
+  <title>Achievement World – عالم الإنجاز</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='4' y1='4' x2='36' y2='36' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='0.52' stop-color='%2310b981'/%3E%3Cstop offset='1' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M20 3L34 10.5V22.5C34 29.8 27.9 35.1 20 37C12.1 35.1 6 29.8 6 22.5V10.5L20 3Z' fill='%2309111f' stroke='url(%23g)' stroke-width='2.5'/%3E%3Cpath d='M20 11L22.9 17L29.5 17.8L24.6 22.3L25.9 28.8L20 25.6L14.1 28.8L15.4 22.3L10.5 17.8L17.1 17L20 11Z' fill='url(%23g)'/%3E%3C/svg%3E"
+  />
+
+  <!-- Fonts: Cairo & IBM Plex Sans Arabic for crisp Arabic, Plus Jakarta Sans & JetBrains Mono for English & stats -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Ambient luminous aurora layers (subtle depth without harsh grid lines) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="aurora aurora-cyan"></div>
+    <div class="aurora aurora-amber"></div>
+    <div class="aurora aurora-emerald"></div>
+  </div>
+
+  <!-- Confetti canvas for level-ups & badge unlocks -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+    <!-- Sidebar Navigation (Desktop & Tablet Drawer) -->
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-top">
+        <a href="#overview" class="brand" id="brand-logo" data-view="overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="brandGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#22d3ee" />
+                  <stop offset="52%" stop-color="#10b981" />
+                  <stop offset="100%" stop-color="#f59e0b" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M20 3L34 10.5V22.5C34 29.8 27.9 35.1 20 37C12.1 35.1 6 29.8 6 22.5V10.5L20 3Z"
+                fill="rgba(34, 211, 238, 0.12)"
+                stroke="url(#brandGrad)"
+                stroke-width="2"
+              />
+              <path
+                d="M20 11L22.9 17L29.5 17.8L24.6 22.3L25.9 28.8L20 25.6L14.1 28.8L15.4 22.3L10.5 17.8L17.1 17L20 11Z"
+                fill="url(#brandGrad)"
+              />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-title" data-i18n="app.title">عالم الإنجاز</span>
+            <span class="brand-subtitle" data-i18n="app.subtitle">Achievement World</span>
+          </span>
+        </a>
+
+        <button
+          type="button"
+          id="sidebar-close-btn"
+          class="icon-btn mobile-only"
+          aria-label="Close menu"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mini Player Card -->
+      <div class="sidebar-player" id="sidebar-player-card">
+        <div class="player-avatar-ring" id="sidebar-avatar-ring">
+          <div class="player-avatar" id="sidebar-avatar" aria-hidden="true"></div>
+          <span class="player-level-chip" id="sidebar-level-chip">1</span>
+        </div>
+        <div class="player-meta">
+          <strong class="player-name" id="sidebar-player-name">المستكشف</strong>
+          <span class="player-rank" id="sidebar-player-rank">مستكشف مبتدئ</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="sidebar-nav" id="main-nav">
+        <button type="button" class="nav-item active" data-view="overview" id="nav-overview">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.8" />
+              <rect x="14" y="3" width="7" height="7" rx="1.8" />
+              <rect x="3" y="14" width="7" height="7" rx="1.8" />
+              <rect x="14" y="14" width="7" height="7" rx="1.8" />
+            </svg>
+          </span>
+          <span data-i18n="nav.overview">لوحة التحكم</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="challenges" id="nav-challenges">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+          </span>
+          <span data-i18n="nav.challenges">التحديات اليومية</span>
+          <span class="nav-badge" id="nav-challenges-count">0/0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="badges" id="nav-badges">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="6" />
+              <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11" />
+            </svg>
+          </span>
+          <span data-i18n="nav.badges">معرض الأوسمة</span>
+          <span class="nav-badge nav-badge-gold" id="nav-badges-count">0/20</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="activity" id="nav-activity">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+          </span>
+          <span data-i18n="nav.activity">سجل النشاط</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="settings" id="nav-settings">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </span>
+          <span data-i18n="nav.settings">الملف والإعدادات</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Daily Streak Footer -->
+      <div class="sidebar-footer">
+        <div class="streak-card">
+          <div class="streak-flame" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.7 2.2c.4 2.7-.8 4.9-2.2 6.5-1.1 1.3-2 2.4-2 4.1 0 1.8 1.4 3.4 3.5 3.4 2.2 0 3.7-1.7 3.7-3.9 0-1.1-.4-2.1-.9-3 1.8 1.1 3.7 3.5 3.7 6.3 0 3.9-3.1 6.9-7 6.9S4.5 19.5 4.5 15.6c0-4.2 3.1-6.5 5.2-8.7 1.3-1.4 2.4-2.8 3-4.7z" />
+            </svg>
+          </div>
+          <div class="streak-info">
+            <span class="streak-value" id="sidebar-streak-value">1</span>
+            <span class="streak-label" data-i18n="streak.label">سلسلة الأيام</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-block" id="sidebar-log-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span data-i18n="actions.logAchievement">تسجيل إنجاز</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Overlay for mobile sidebar -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-start">
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="icon-btn mobile-only"
+            aria-label="Open menu"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+          </button>
+          <div class="page-heading-group">
+            <h1 id="page-title" class="page-title" data-i18n="overview.heading">لوحة التحكم الرئيسية</h1>
+            <p id="page-subtitle" class="page-subtitle" data-i18n="overview.subheading">
+              تابع تقدمك، أنجز تحدياتك اليومية، وافتح الأوسمة النادرة تلقائياً
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-end">
+          <!-- Sound toggle -->
+          <button
+            type="button"
+            id="sound-toggle-btn"
+            class="icon-btn"
+            aria-label="Toggle sound effects"
+            title="Sound"
+          >
+            <svg id="sound-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg id="sound-off-icon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+          </button>
+
+          <!-- Language toggle AR / EN -->
+          <button
+            type="button"
+            id="lang-toggle-btn"
+            class="lang-toggle"
+            aria-label="Switch language"
+          >
+            <span class="lang-option" data-lang="ar">AR</span>
+            <span class="lang-option" data-lang="en">EN</span>
+          </button>
+
+          <!-- Quick XP Pill -->
+          <div class="topbar-xp-pill" id="topbar-xp-pill">
+            <span class="xp-spark" aria-hidden="true">⚡</span>
+            <span class="mono-num" id="topbar-xp-value">120</span>
+            <span class="xp-unit">XP</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content -->
+      <main class="content" id="main-content">
+        <!-- ===================== VIEW 1: OVERVIEW / DASHBOARD ===================== -->
+        <section id="view-overview" class="view active" aria-labelledby="page-title">
+          <!-- Hero Level & XP Core Banner -->
+          <div class="hero-card">
+            <div class="hero-copy">
+              <div class="hero-rank-row">
+                <span class="rank-label" id="hero-rank-badge">مستكشف مبتدئ</span>
+                <span class="hero-date" id="hero-date-label"></span>
+              </div>
+              <h2 class="hero-greeting" id="hero-greeting">مرحباً، المستكشف</h2>
+              <p class="hero-summary" id="hero-summary">
+                لديك تحديات يومية جاهزة لإكمالها. كل خطوة تمنحك نقاط XP وتقربك من الأوسمة الأسطورية.
+              </p>
+
+              <!-- Linear XP Progress -->
+              <div class="xp-progress-block">
+                <div class="xp-progress-meta">
+                  <span id="xp-progress-text">المستوى 1 · 120 / 250 XP</span>
+                  <span class="mono-num xp-remaining" id="xp-remaining-text">متبقي 130 XP</span>
+                </div>
+                <div class="progress-track progress-track-lg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="48" id="hero-xp-progressbar">
+                  <div class="progress-fill progress-fill-glow" id="hero-xp-fill" style="width: 48%"></div>
+                </div>
+              </div>
+
+              <!-- Quick Action Buttons -->
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary" id="hero-log-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  <span data-i18n="actions.logAchievement">تسجيل إنجاز</span>
+                </button>
+                <button type="button" class="btn btn-secondary" data-jump-view="challenges" id="hero-challenges-btn">
+                  <span data-i18n="actions.viewChallenges">استعرض التحديات</span>
+                </button>
+                <button type="button" class="btn btn-ghost" data-jump-view="badges" id="hero-badges-btn">
+                  <span data-i18n="actions.viewBadges">معرض الأوسمة</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Radial Level Meter -->
+            <div class="hero-meter" aria-hidden="false">
+              <div class="radial-wrap">
+                <svg class="radial-svg" viewBox="0 0 180 180">
+                  <defs>
+                    <linearGradient id="levelRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#22d3ee" />
+                      <stop offset="55%" stop-color="#10b981" />
+                      <stop offset="100%" stop-color="#f59e0b" />
+                    </linearGradient>
+                  </defs>
+                  <circle class="radial-bg" cx="90" cy="90" r="76" />
+                  <circle
+                    class="radial-progress"
+                    id="hero-radial-progress"
+                    cx="90"
+                    cy="90"
+                    r="76"
+                    stroke-dasharray="477.52"
+                    stroke-dashoffset="248"
+                  />
+                </svg>
+                <div class="radial-center">
+                  <span class="radial-caption" data-i18n="level.label">المستوى</span>
+                  <strong class="radial-value mono-num" id="hero-level-value">1</strong>
+                  <span class="radial-pct mono-num" id="hero-level-pct">48%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Stats Grid -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-icon kpi-cyan" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <span class="kpi-label" data-i18n="stats.totalXp">إجمالي النقاط</span>
+                <strong class="kpi-value mono-num" id="stat-total-xp">120</strong>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-icon kpi-gold" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="6" />
+                  <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11" />
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <span class="kpi-label" data-i18n="stats.badgesUnlocked">الأوسمة المفتوحة</span>
+                <strong class="kpi-value mono-num" id="stat-badges-unlocked">1 / 20</strong>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-icon kpi-emerald" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <span class="kpi-label" data-i18n="stats.todayChallenges">تحديات اليوم</span>
+                <strong class="kpi-value mono-num" id="stat-today-challenges">0 / 5</strong>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-icon kpi-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12.7 2.2c.4 2.7-.8 4.9-2.2 6.5-1.1 1.3-2 2.4-2 4.1 0 1.8 1.4 3.4 3.5 3.4 2.2 0 3.7-1.7 3.7-3.9 0-1.1-.4-2.1-.9-3 1.8 1.1 3.7 3.5 3.7 6.3 0 3.9-3.1 6.9-7 6.9S4.5 19.5 4.5 15.6c0-4.2 3.1-6.5 5.2-8.7 1.3-1.4 2.4-2.8 3-4.7z" />
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <span class="kpi-label" data-i18n="stats.streak">سلسلة الالتزام</span>
+                <strong class="kpi-value mono-num" id="stat-streak">1</strong>
+              </div>
+            </article>
+          </div>
+
+          <!-- Instant XP Boost Quick Actions -->
+          <section class="panel" aria-labelledby="quick-log-heading">
+            <div class="panel-header">
+              <div>
+                <h2 id="quick-log-heading" class="panel-title" data-i18n="quickLog.title">إنجازات سريعة</h2>
+                <p class="panel-desc" data-i18n="quickLog.desc">
+                  سجّل نشاطاً فورياً لاكتساب نقاط XP والتقدم نحو أوسمة المبرمج والمبدع والعبقري والأسطورة
+                </p>
+              </div>
+            </div>
+            <div class="quick-actions-grid" id="quick-actions-grid"></div>
+          </section>
+
+          <!-- Split Dashboard Grid: Today's Challenges & Recent Activity -->
+          <div class="dashboard-split">
+            <section class="panel" aria-labelledby="overview-challenges-heading">
+              <div class="panel-header">
+                <div>
+                  <h2 id="overview-challenges-heading" class="panel-title" data-i18n="overview.todayChallenges">تحديات اليوم المختارة</h2>
+                  <p class="panel-desc" id="overview-reset-countdown"></p>
+                </div>
+                <button type="button" class="btn btn-text" data-jump-view="challenges" data-i18n="actions.seeAll">عرض الكل</button>
+              </div>
+              <div class="challenge-list compact" id="overview-challenges-list"></div>
+            </section>
+
+            <section class="panel" aria-labelledby="overview-activity-heading">
+              <div class="panel-header">
+                <div>
+                  <h2 id="overview-activity-heading" class="panel-title" data-i18n="overview.recentActivity">آخر النشاطات</h2>
+                  <p class="panel-desc" data-i18n="overview.recentActivityDesc">تحديثات XP والأوسمة المفتوحة</p>
+                </div>
+                <button type="button" class="btn btn-text" data-jump-view="activity" data-i18n="actions.seeAll">عرض الكل</button>
+              </div>
+              <div class="activity-list" id="overview-activity-list"></div>
+            </section>
+          </div>
+
+          <!-- Category Mastery Strip -->
+          <section class="panel" aria-labelledby="mastery-heading">
+            <div class="panel-header">
+              <div>
+                <h2 id="mastery-heading" class="panel-title" data-i18n="mastery.title">توزيع المهارات والإتقان</h2>
+                <p class="panel-desc" data-i18n="mastery.desc">كل مجال يقودك إلى أوسمته الخاصة</p>
+              </div>
+            </div>
+            <div class="mastery-grid" id="mastery-grid"></div>
+          </section>
+
+          <!-- Special Legendary Badges Spotlight -->
+          <section class="panel" aria-labelledby="special-spotlight-heading">
+            <div class="panel-header">
+              <div>
+                <h2 id="special-spotlight-heading" class="panel-title" data-i18n="overview.specialBadges">الأوسمة الخاصة والأسطورية</h2>
+                <p class="panel-desc" data-i18n="overview.specialBadgesDesc">المبرمج · المبدع · العبقري · الأسطورة</p>
+              </div>
+              <button type="button" class="btn btn-text" data-jump-view="badges" data-i18n="actions.openGallery">افتح المعرض</button>
+            </div>
+            <div class="badge-grid badge-grid-spotlight" id="overview-special-badges"></div>
+          </section>
+        </section>
+
+        <!-- ===================== VIEW 2: DAILY CHALLENGES ===================== -->
+        <section id="view-challenges" class="view" aria-label="Daily challenges">
+          <div class="panel panel-highlight">
+            <div class="challenges-banner">
+              <div>
+                <h2 class="panel-title" data-i18n="challenges.bannerTitle">تحديات اليوم النشطة</h2>
+                <p class="panel-desc" id="challenges-reset-timer"></p>
+              </div>
+              <div class="challenges-banner-actions">
+                <div class="daily-completion-pill">
+                  <span class="mono-num" id="challenges-completion-text">0 / 5</span>
+                  <span data-i18n="challenges.completedLabel">مكتملة</span>
+                </div>
+                <button type="button" class="btn btn-primary" id="open-new-challenge-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  <span data-i18n="challenges.addCustom">تحدٍ جديد</span>
+                </button>
+              </div>
+            </div>
+            <div class="progress-track progress-track-lg" style="margin-top: 16px;">
+              <div class="progress-fill progress-fill-emerald" id="daily-completion-bar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="toolbar">
+            <div class="filter-chips" id="challenge-category-filters" role="group" aria-label="Challenge category filters"></div>
+            <div class="toolbar-meta">
+              <button type="button" class="btn btn-ghost btn-sm" id="simulate-new-day-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10" />
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                </svg>
+                <span data-i18n="challenges.refreshDay">تحديث قائمة اليوم</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="challenge-list full" id="challenges-full-list"></div>
+        </section>
+
+        <!-- ===================== VIEW 3: BADGES GALLERY ===================== -->
+        <section id="view-badges" class="view" aria-label="Badges gallery">
+          <!-- Tier Summary Strip -->
+          <div class="tier-summary-grid" id="tier-summary-grid"></div>
+
+          <!-- Toolbar: Tier Filters + Status + Search -->
+          <div class="toolbar badges-toolbar">
+            <div class="filter-chips" id="badge-tier-filters" role="group" aria-label="Badge tier filters"></div>
+            <div class="badges-toolbar-controls">
+              <div class="segmented" id="badge-status-filters" role="group" aria-label="Badge status filters">
+                <button type="button" class="seg-btn active" data-status="all" data-i18n="filters.all">الكل</button>
+                <button type="button" class="seg-btn" data-status="unlocked" data-i18n="filters.unlocked">مفتوحة</button>
+                <button type="button" class="seg-btn" data-status="locked" data-i18n="filters.locked">مغلقة</button>
+              </div>
+              <label class="search-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="search" id="badge-search-input" data-i18n-placeholder="badges.searchPlaceholder" placeholder="ابحث عن وسام..." />
+              </label>
+            </div>
+          </div>
+
+          <div class="badge-grid" id="badges-full-grid"></div>
+          <div class="empty-state hidden" id="badges-empty-state">
+            <p data-i18n="badges.empty">لا توجد أوسمة مطابقة لخيارات البحث الحالية.</p>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 4: ACTIVITY LOG ===================== -->
+        <section id="view-activity" class="view" aria-label="Activity log">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title" data-i18n="activity.title">سجل الإنجازات والنشاط الكامل</h2>
+                <p class="panel-desc" data-i18n="activity.desc">كل نقطة XP وكل تحدٍ مكتمل ووسام مفتوح محفوظ محلياً</p>
+              </div>
+              <div class="filter-chips" id="activity-type-filters"></div>
+            </div>
+            <div class="activity-list activity-list-full" id="activity-full-list"></div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 5: PROFILE & SETTINGS ===================== -->
+        <section id="view-settings" class="view" aria-label="Profile and settings">
+          <div class="settings-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title" data-i18n="settings.profileTitle">الملف الشخصي</h2>
+                  <p class="panel-desc" data-i18n="settings.profileDesc">خصّص اسمك وشعارك داخل عالم الإنجاز</p>
+                </div>
+              </div>
+              <form id="profile-form" class="form-stack">
+                <div class="form-field">
+                  <label for="profile-name-input" data-i18n="settings.displayName">الاسم الظاهر</label>
+                  <input type="text" id="profile-name-input" maxlength="32" required />
+                </div>
+
+                <div class="form-field">
+                  <span class="field-label" data-i18n="settings.avatarStyle">اختر شعار الحساب</span>
+                  <div class="avatar-picker" id="avatar-picker"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" data-i18n="actions.saveChanges">حفظ التغييرات</button>
+              </form>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title" data-i18n="settings.preferencesTitle">التفضيلات والبيانات</h2>
+                  <p class="panel-desc" data-i18n="settings.preferencesDesc">اللغة، المؤثرات الصوتية، وإدارة النسخ الاحتياطي (LocalStorage)</p>
+                </div>
+              </div>
+              <div class="settings-list">
+                <div class="setting-row">
+                  <div>
+                    <strong data-i18n="settings.language">اللغة والاتجاه</strong>
+                    <span class="setting-sub" data-i18n="settings.languageDesc">تبديل فوري بين العربية (RTL) والإنجليزية (LTR)</span>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="settings-lang-btn">AR / EN</button>
+                </div>
+
+                <div class="setting-row">
+                  <div>
+                    <strong data-i18n="settings.sound">المؤثرات الصوتية</strong>
+                    <span class="setting-sub" data-i18n="settings.soundDesc">نغمات خفيفة عند كسب النقاط أو فتح الأوسمة</span>
+                  </div>
+                  <button type="button" class="switch" id="settings-sound-switch" role="switch" aria-checked="true">
+                    <span class="switch-thumb"></span>
+                  </button>
+                </div>
+
+                <div class="setting-row">
+                  <div>
+                    <strong data-i18n="settings.export">تصدير البيانات</strong>
+                    <span class="setting-sub" data-i18n="settings.exportDesc">تنزيل نسخة احتياطية بصيغة JSON</span>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="export-data-btn" data-i18n="actions.export">تصدير</button>
+                </div>
+
+                <div class="setting-row">
+                  <div>
+                    <strong data-i18n="settings.import">استيراد البيانات</strong>
+                    <span class="setting-sub" data-i18n="settings.importDesc">استعادة التقدم من ملف JSON</span>
+                  </div>
+                  <label class="btn btn-secondary btn-sm file-btn">
+                    <span data-i18n="actions.import">استيراد</span>
+                    <input type="file" id="import-data-input" accept="application/json" hidden />
+                  </label>
+                </div>
+
+                <div class="setting-row danger-row">
+                  <div>
+                    <strong data-i18n="settings.reset">إعادة ضبط التقدم</strong>
+                    <span class="setting-sub" data-i18n="settings.resetDesc">مسح جميع النقاط والأوسمة وإعادة البدء من الصفر</span>
+                  </div>
+                  <button type="button" class="btn btn-danger btn-sm" id="reset-data-btn" data-i18n="actions.reset">إعادة ضبط</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Quick navigation">
+    <button type="button" class="bottom-nav-btn active" data-view="overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </svg>
+      <span data-i18n="nav.shortOverview">الرئيسية</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-view="challenges">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 11l3 3L22 4" />
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+      </svg>
+      <span data-i18n="nav.shortChallenges">التحديات</span>
+    </button>
+    <button type="button" class="bottom-nav-fab" id="mobile-fab-log" aria-label="Log achievement">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-view="badges">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="6" />
+        <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11" />
+      </svg>
+      <span data-i18n="nav.shortBadges">الأوسمة</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M6 20v-1a6 6 0 0 1 12 0v1" />
+      </svg>
+      <span data-i18n="nav.shortProfile">حسابي</span>
+    </button>
+  </nav>
+
+  <!-- ===================== MODALS ===================== -->
+  <!-- Modal: Log Achievement / Earn XP -->
+  <div class="modal-backdrop hidden" id="log-modal" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="log-modal-title" class="modal-title" data-i18n="modals.logTitle">تسجيل إنجاز جديد</h3>
+        <button type="button" class="icon-btn" data-close-modal="log-modal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="log-achievement-form" class="form-stack">
+        <div class="form-field">
+          <label for="log-title-input" data-i18n="modals.activityName">عنوان الإنجاز</label>
+          <input
+            type="text"
+            id="log-title-input"
+            maxlength="60"
+            required
+            data-i18n-placeholder="modals.activityPlaceholder"
+            placeholder="مثال: إنهاء ميزة جديدة في مشروعي"
+          />
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="log-category-select" data-i18n="modals.category">المجال</label>
+            <select id="log-category-select">
+              <option value="coding">البرمجة</option>
+              <option value="creativity">الإبداع</option>
+              <option value="learning">التعلم</option>
+              <option value="focus">الإنتاجية</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="log-xp-select" data-i18n="modals.xpAmount">قيمة النقاط XP</label>
+            <select id="log-xp-select">
+              <option value="30">+30 XP</option>
+              <option value="60" selected>+60 XP</option>
+              <option value="100">+100 XP</option>
+              <option value="150">+150 XP</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="log-modal" data-i18n="actions.cancel">إلغاء</button>
+          <button type="submit" class="btn btn-primary" data-i18n="actions.saveAndEarn">حفظ وكسب النقاط</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Custom Daily Challenge -->
+  <div class="modal-backdrop hidden" id="challenge-modal" role="dialog" aria-modal="true" aria-labelledby="challenge-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="challenge-modal-title" class="modal-title" data-i18n="modals.newChallengeTitle">إضافة تحدٍ يومي مخصص</h3>
+        <button type="button" class="icon-btn" data-close-modal="challenge-modal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="new-challenge-form" class="form-stack">
+        <div class="form-field">
+          <label for="challenge-title-input" data-i18n="modals.challengeName">عنوان التحدي</label>
+          <input
+            type="text"
+            id="challenge-title-input"
+            maxlength="64"
+            required
+            data-i18n-placeholder="modals.challengePlaceholder"
+            placeholder="مثال: حل 3 مسائل برمجية"
+          />
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="challenge-category-select" data-i18n="modals.category">المجال</label>
+            <select id="challenge-category-select">
+              <option value="coding">البرمجة</option>
+              <option value="creativity">الإبداع</option>
+              <option value="learning">التعلم</option>
+              <option value="focus">الإنتاجية</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="challenge-difficulty-select" data-i18n="modals.difficulty">الصعوبة والمكافأة</label>
+            <select id="challenge-difficulty-select">
+              <option value="easy">سهل (+45 XP)</option>
+              <option value="medium" selected>متوسط (+85 XP)</option>
+              <option value="hard">صعب (+140 XP)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="challenge-target-input" data-i18n="modals.steps">عدد الخطوات المطلوبة</label>
+          <input type="number" id="challenge-target-input" min="1" max="10" value="1" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="challenge-modal" data-i18n="actions.cancel">إلغاء</button>
+          <button type="submit" class="btn btn-primary" data-i18n="actions.createChallenge">إنشاء التحدي</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Badge Detail -->
+  <div class="modal-backdrop hidden" id="badge-modal" role="dialog" aria-modal="true" aria-labelledby="badge-modal-name">
+    <div class="modal modal-badge">
+      <button type="button" class="icon-btn modal-float-close" data-close-modal="badge-modal" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <div id="badge-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Reset -->
+  <div class="modal-backdrop hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="confirm-modal-title" class="modal-title" data-i18n="settings.resetConfirmTitle">تأكيد إعادة الضبط</h3>
+        <button type="button" class="icon-btn" data-close-modal="confirm-modal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="confirm-text" data-i18n="settings.resetConfirmBody">
+        سيتم مسح جميع النقاط والمستويات والأوسمة وسجل النشاط المحفوظ في المتصفح. هل أنت متأكد؟
+      </p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="confirm-modal" data-i18n="actions.cancel">إلغاء</button>
+        <button type="button" class="btn btn-danger" id="confirm-reset-btn" data-i18n="actions.confirmReset">نعم، أعد الضبط</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unlock Celebration Modal -->
+  <div class="celebration-backdrop hidden" id="celebration-modal" role="dialog" aria-modal="true">
+    <div class="celebration-card">
+      <span class="celebration-kicker" id="celebration-kicker">وسام جديد مفتوح</span>
+      <div class="celebration-emblem" id="celebration-emblem"></div>
+      <h3 class="celebration-title" id="celebration-title"></h3>
+      <p class="celebration-desc" id="celebration-desc"></p>
+      <div class="celebration-reward" id="celebration-reward"></div>
+      <button type="button" class="btn btn-primary" id="celebration-close-btn" data-i18n="actions.awesome">رائع، متابعة</button>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
